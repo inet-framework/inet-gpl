@@ -173,7 +173,10 @@ PACKETDRILL tcp/packetdrill/fast_retransmit/fr-4pkt-sack: FAIL (INET_DIVERGE: <d
 ```
 
 It exits with 0 only on a pass, and with 2 for an unknown id. For a script that the suite skips,
-it prints `#SKIPPED: <reason>`, which `opp_test` counts as a skip. It writes nothing into
+it prints `#SKIPPED: <reason>`, which `opp_test` counts as a skip. For the verdict
+`INET_UNSUPPORTED_CONFIG`, which comes without a simulation, it prints `#UNSUPPORTED: <reason>`
+before the `FAIL` line. `opp_test` does not know this word, so the test still fails, but the test
+map of opp_repl reads it: such a run reads no INET code, so a change of INET does not select it. It writes nothing into
 `out/inet_results/`, and each run writes its own capture file, so parallel runs do not collide.
 
 `gen-wrappers --into <inet>/tests/protocol` writes the wrappers at the scripts' own paths, and a

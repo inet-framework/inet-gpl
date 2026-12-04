@@ -1038,7 +1038,9 @@ def cmd_inet_one(args):
     Prints the simulation output, then one verdict line that a test can match:
         PACKETDRILL <id>: PASS
         PACKETDRILL <id>: FAIL (<INET run verdict>: <detail>)
-    and exits 0 only on a pass. It runs the same preparation and the same
+    and exits 0 only on a pass. Before the line of INET_UNSUPPORTED_CONFIG, which
+    comes without a simulation, it prints `#UNSUPPORTED: <detail>`: opp_repl reads
+    this word, and its test map then knows that no INET code ran. It runs the same preparation and the same
     classification as `inet`, so its verdict is the scoreboard's INET run verdict.
     It records nothing under out/inet_results: a test run must not change the
     inputs of `compare`.
@@ -1070,6 +1072,10 @@ def cmd_inet_one(args):
         print(f"PACKETDRILL {key}: PASS")
         return
     detail = (result.get("diagnostic") or "").strip().splitlines()
+    if result["verdict"] == "INET_UNSUPPORTED_CONFIG":
+        # the result comes without a simulation: the generic word of opp_repl, which
+        # opp_test does not know, so the test still fails
+        print(f"#UNSUPPORTED: {detail[0] if detail else 'no detail'}")
     print(f"PACKETDRILL {key}: FAIL ({result['verdict']}: {detail[0] if detail else 'no detail'})")
     sys.exit(1)
 
